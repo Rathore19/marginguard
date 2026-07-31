@@ -8,4 +8,17 @@ version = "0.1.0"
 description = "A governed pricing analytics copilot for investigating margin, pricing and promotion performance."
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "duckdb",
+    "numpy>=1.26",
+    "pandas>=2.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "dbt-duckdb",
+    "pytest>=8.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

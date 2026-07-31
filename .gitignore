@@ -221,6 +221,11 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# Generated synthetic data
+data/raw/*.csv
+data/ground_truth/*.csv
+*.duckdb
+
 # OS and editor noise
 .DS_Store
 Thumbs.db
