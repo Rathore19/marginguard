@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Raw synthetic ShoppingWheels operational data.
+    schema: raw
+
+    tables:
+      - name: customers
+      - name: products
+      - name: promotions
+      - name: promotion_assignments
+      - name: orders
+      - name: order_items
+      - name: customer_identifiers
+      - name: refunds
