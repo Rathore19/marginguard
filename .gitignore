@@ -224,7 +224,9 @@ __marimo__/
 # Generated synthetic data
 data/raw/*.csv
 data/ground_truth/*.csv
+data/*.duckdb
 *.duckdb
+debug.log
 
 # OS and editor noise
 .DS_Store
