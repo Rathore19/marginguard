@@ -1,0 +1,581 @@
+version: 2
+
+models:
+  - name: int_order_item_profitability
+    description: >
+      Reusable order-item profitability model at one row per order_item_id.
+      Calculates item-level product gross profitability from transactional
+      order item prices and costs. Order-level discounts, delivery economics,
+      and final payment amounts are included as context only and are not
+      allocated to item rows.
+    columns:
+      - name: order_item_id
+        description: Unique order line item identifier; the grain of this model.
+        tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: Order containing the line item.
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+      - name: customer_id
+        description: Customer that placed the order.
+        tests:
+          - not_null
+      - name: product_id
+        description: Product sold on the line item.
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_products')
+              field: product_id
+      - name: order_timestamp
+        description: Timestamp when the order was placed.
+        tests:
+          - not_null
+      - name: country_code
+        description: Market country code inherited from the order.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["DE", "AT", "NL"]
+      - name: order_status
+        description: Order status inherited from the order header.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["completed", "cancelled", "partially_refunded", "fully_refunded"]
+      - name: order_promotion_id
+        description: >
+          Promotion recorded on the order header, if any. This is not item-level
+          promotion attribution and is not joined to promotion assignments.
+      - name: category
+        description: Product category inherited from the product catalog.
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - Produce
+                - Dairy
+                - Bakery
+                - Meat
+                - Frozen
+                - Beverages
+                - Snacks
+                - Household
+                - Personal Care
+                - Baby
+      - name: brand_type
+        description: Product brand type inherited from the product catalog.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["private_label", "national_brand"]
+      - name: quantity
+        description: Units purchased on the line item.
+        tests:
+          - not_null
+      - name: unit_list_price
+        description: Per-unit list price at purchase time.
+        tests:
+          - not_null
+      - name: unit_selling_price
+        description: Per-unit selling price at purchase time after item-level discount.
+        tests:
+          - not_null
+      - name: unit_cost
+        description: Per-unit product cost at purchase time.
+        tests:
+          - not_null
+      - name: line_list_revenue
+        description: Quantity multiplied by unit list price.
+        tests:
+          - not_null
+      - name: line_product_revenue
+        description: Quantity multiplied by unit selling price.
+        tests:
+          - not_null
+      - name: line_product_cost
+        description: Quantity multiplied by unit cost.
+        tests:
+          - not_null
+      - name: line_product_discount
+        description: Item-level discount implied by unit list price less unit selling price.
+        tests:
+          - not_null
+      - name: line_gross_profit
+        description: Line product revenue less line product cost, before delivery, refunds, and order-level discounts.
+        tests:
+          - not_null
+      - name: line_gross_margin_percentage
+        description: Line gross profit divided by line product revenue; null when line product revenue is zero.
+      - name: order_subtotal_amount
+        description: Order header subtotal amount, included for reconciliation context only.
+        tests:
+          - not_null
+      - name: order_discount_amount
+        description: Order header discount amount, not allocated to item rows.
+        tests:
+          - not_null
+      - name: order_delivery_fee
+        description: Delivery fee charged on the order header, not allocated to item rows.
+        tests:
+          - not_null
+      - name: order_delivery_cost
+        description: Delivery cost incurred on the order header, not allocated to item rows.
+        tests:
+          - not_null
+      - name: order_final_amount
+        description: Final customer payment on the order header, included for context only.
+        tests:
+          - not_null
+
+  - name: int_order_financials
+    description: >
+      Reusable order-level financial model at one row per order_id. Aggregates
+      item revenue, product costs, item-level discounts, delivery economics, and
+      refund events before any promotion joins.
+    columns:
+      - name: order_id
+        description: Unique order identifier; the grain of this model.
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+      - name: customer_id
+        description: Customer that placed the order.
+        tests:
+          - not_null
+      - name: order_timestamp
+        description: Timestamp when the order was placed.
+        tests:
+          - not_null
+      - name: country_code
+        description: Market country code inherited from the order.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["DE", "AT", "NL"]
+      - name: order_status
+        description: Order status inherited from the order header.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["completed", "cancelled", "partially_refunded", "fully_refunded"]
+      - name: order_promotion_id
+        description: Promotion recorded on the order header, if any.
+      - name: has_promotion
+        description: Whether the order has a promotion_id on the order header.
+        tests:
+          - not_null
+      - name: is_non_cancelled_order
+        description: Whether the order status is not cancelled.
+        tests:
+          - not_null
+      - name: has_refund_status
+        description: Whether the order status is partially_refunded or fully_refunded.
+        tests:
+          - not_null
+      - name: order_line_item_count
+        description: Number of order item rows on the order.
+        tests:
+          - not_null
+      - name: order_total_quantity
+        description: Sum of item quantities on the order.
+        tests:
+          - not_null
+      - name: order_list_revenue
+        description: Sum of quantity multiplied by unit list price across order items.
+        tests:
+          - not_null
+      - name: order_product_revenue
+        description: Sum of quantity multiplied by unit selling price across order items.
+        tests:
+          - not_null
+      - name: order_product_cost
+        description: Sum of quantity multiplied by unit cost across order items.
+        tests:
+          - not_null
+      - name: order_product_discount
+        description: Item-level discount implied by list price less selling price across order items.
+        tests:
+          - not_null
+      - name: order_gross_profit
+        description: Order product revenue less order product cost, before order-level discounts, delivery, and refunds.
+        tests:
+          - not_null
+      - name: order_subtotal_amount
+        description: Order subtotal from the order header.
+        tests:
+          - not_null
+      - name: order_discount_amount
+        description: Order-level discount amount from the order header.
+        tests:
+          - not_null
+      - name: order_discount_rate
+        description: Order discount amount divided by order subtotal amount; null when subtotal is zero.
+      - name: order_delivery_fee
+        description: Delivery fee charged to the customer.
+        tests:
+          - not_null
+      - name: order_delivery_cost
+        description: Delivery cost incurred by ShoppingWheels.
+        tests:
+          - not_null
+      - name: order_delivery_contribution
+        description: Delivery fee less delivery cost.
+        tests:
+          - not_null
+      - name: order_final_amount
+        description: Final amount charged to the customer.
+        tests:
+          - not_null
+      - name: refund_event_count
+        description: Count of refund event rows linked to the order.
+        tests:
+          - not_null
+      - name: total_refund_amount
+        description: Sum of all refund amounts linked to the order, regardless of refund status.
+        tests:
+          - not_null
+      - name: approved_refund_amount
+        description: Sum of approved refund amounts linked to the order.
+        tests:
+          - not_null
+      - name: approved_refund_count
+        description: Count of approved refund events linked to the order.
+        tests:
+          - not_null
+      - name: requested_refund_count
+        description: Count of requested refund events linked to the order.
+        tests:
+          - not_null
+      - name: rejected_refund_count
+        description: Count of rejected refund events linked to the order.
+        tests:
+          - not_null
+      - name: order_contribution_before_refunds
+        description: Product revenue less product cost and order discount, plus delivery fee less delivery cost.
+        tests:
+          - not_null
+      - name: order_contribution_after_approved_refunds
+        description: Order contribution before refunds less approved refund amount.
+        tests:
+          - not_null
+
+  - name: int_promotion_order_context
+    description: >
+      Reusable promoted-order model at one row per promoted order_id. Joins
+      order-level financials to promotion configuration for orders with a
+      promotion recorded on the order header.
+    columns:
+      - name: order_id
+        description: Unique promoted order identifier; the grain of this model.
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+      - name: customer_id
+        description: Customer that placed the promoted order.
+        tests:
+          - not_null
+      - name: promotion_id
+        description: Promotion recorded on the order header.
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_promotions')
+              field: promotion_id
+      - name: promotion_type
+        description: Type of promotion used on the order.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["percentage_discount", "fixed_discount", "free_delivery", "product_discount"]
+      - name: target_segment
+        description: Intended target segment configured for the promotion.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["new", "regular", "loyal", "high_value", "price_sensitive", "at_risk"]
+      - name: order_in_promotion_window
+        description: Whether the order date falls between the promotion start and end dates.
+        tests:
+          - not_null
+      - name: order_meets_minimum_value
+        description: Whether order_subtotal_amount is at least the promotion minimum_order_value.
+        tests:
+          - not_null
+      - name: order_discount_amount
+        description: Order-level discount amount from the order header.
+        tests:
+          - not_null
+      - name: order_contribution_after_approved_refunds
+        description: Order contribution after subtracting approved refunds.
+        tests:
+          - not_null
+      - name: order_timestamp
+        description: Timestamp when the promoted order was placed.
+      - name: country_code
+        description: Market country code inherited from the order.
+      - name: order_status
+        description: Order status inherited from the order header.
+      - name: promotion_name
+        description: Human-readable campaign name.
+      - name: discount_value
+        description: Configured discount value; interpretation depends on promotion_type.
+      - name: promotion_start_date
+        description: Date when the promotion becomes active.
+      - name: promotion_end_date
+        description: Date when the promotion stops being active.
+      - name: promotion_duration_days
+        description: Inclusive number of calendar days from promotion_start_date through promotion_end_date.
+      - name: minimum_order_value
+        description: Minimum order subtotal needed to qualify for the promotion.
+      - name: new_customers_only
+        description: Whether the promotion is restricted to new customers.
+      - name: is_percentage_discount
+        description: Whether promotion_type is percentage_discount.
+      - name: is_fixed_discount
+        description: Whether promotion_type is fixed_discount.
+      - name: is_free_delivery
+        description: Whether promotion_type is free_delivery.
+      - name: is_product_discount
+        description: Whether promotion_type is product_discount.
+      - name: is_non_cancelled_order
+        description: Whether the order status is not cancelled.
+      - name: has_refund_status
+        description: Whether the order status is partially_refunded or fully_refunded.
+      - name: order_line_item_count
+        description: Number of order item rows on the promoted order.
+      - name: order_total_quantity
+        description: Sum of item quantities on the promoted order.
+      - name: order_list_revenue
+        description: Product list-price value across promoted order items.
+      - name: order_product_revenue
+        description: Product selling-price revenue across promoted order items.
+      - name: order_product_cost
+        description: Product cost across promoted order items.
+      - name: order_product_discount
+        description: Item-level product discount across promoted order items.
+      - name: order_gross_profit
+        description: Product revenue less product cost for the promoted order.
+      - name: order_subtotal_amount
+        description: Order subtotal from the promoted order header.
+      - name: order_discount_rate
+        description: Order discount amount divided by order subtotal amount; null when subtotal is zero.
+      - name: order_delivery_fee
+        description: Delivery fee charged to the customer on the promoted order.
+      - name: order_delivery_cost
+        description: Delivery cost incurred by ShoppingWheels for the promoted order.
+      - name: order_delivery_contribution
+        description: Delivery fee less delivery cost for the promoted order.
+      - name: order_final_amount
+        description: Final amount charged to the customer on the promoted order.
+      - name: refund_event_count
+        description: Count of refund event rows linked to the promoted order.
+      - name: total_refund_amount
+        description: Sum of all refund amounts linked to the promoted order, regardless of refund status.
+      - name: approved_refund_amount
+        description: Sum of approved refund amounts linked to the promoted order.
+      - name: approved_refund_count
+        description: Count of approved refund events linked to the promoted order.
+      - name: requested_refund_count
+        description: Count of requested refund events linked to the promoted order.
+      - name: rejected_refund_count
+        description: Count of rejected refund events linked to the promoted order.
+      - name: order_contribution_before_refunds
+        description: Promoted order contribution before subtracting approved refunds.
+
+  - name: int_promotion_assignment_engagement
+    description: >
+      Reusable assignment-level promotion model at one row per assignment_id.
+      Adds promotion and customer context plus potential order activity for the
+      same customer and promotion during the assignment window.
+    columns:
+      - name: assignment_id
+        description: Unique promotion assignment identifier; the grain of this model.
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('stg_promotion_assignments')
+              field: assignment_id
+      - name: promotion_id
+        description: Promotion assigned to the customer.
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_promotions')
+              field: promotion_id
+      - name: customer_id
+        description: Customer receiving the promotion assignment.
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+      - name: assignment_window_days
+        description: Inclusive number of calendar days from assigned_at through expires_at.
+        tests:
+          - not_null
+      - name: was_redeemed
+        description: Source flag for whether the assignment was redeemed.
+        tests:
+          - not_null
+      - name: has_potential_redeemed_order
+        description: Whether at least one matching customer-promotion order occurred during the assignment window.
+        tests:
+          - not_null
+      - name: potential_redeemed_order_count
+        description: Count of matching customer-promotion orders during the assignment window.
+        tests:
+          - not_null
+      - name: potential_redeemed_discount_amount
+        description: Sum of order-level discount amounts for matching assignment-window orders.
+        tests:
+          - not_null
+      - name: potential_redeemed_contribution_after_approved_refunds
+        description: Sum of contribution after approved refunds for matching assignment-window orders.
+        tests:
+          - not_null
+      - name: assigned_at
+        description: Timestamp when the promotion was assigned to the customer.
+      - name: expires_at
+        description: Timestamp when the promotion assignment expires.
+      - name: promotion_name
+        description: Human-readable campaign name.
+      - name: promotion_type
+        description: Type of promotion assigned to the customer.
+      - name: discount_value
+        description: Configured discount value; interpretation depends on promotion_type.
+      - name: promotion_start_date
+        description: Date when the promotion becomes active.
+      - name: promotion_end_date
+        description: Date when the promotion stops being active.
+      - name: target_segment
+        description: Intended target segment configured for the promotion.
+      - name: minimum_order_value
+        description: Minimum order subtotal needed to qualify for the promotion.
+      - name: new_customers_only
+        description: Whether the promotion is restricted to new customers.
+      - name: customer_created_at
+        description: Timestamp when the customer account was created.
+      - name: customer_country_code
+        description: Customer market country code.
+      - name: is_subscriber
+        description: Whether the customer has a delivery subscription.
+      - name: subscription_start_date
+        description: Timestamp when the delivery subscription started, null for non-subscribers.
+      - name: first_potential_redeemed_order_timestamp
+        description: Earliest matching customer-promotion order timestamp during the assignment window.
+      - name: last_potential_redeemed_order_timestamp
+        description: Latest matching customer-promotion order timestamp during the assignment window.
+      - name: potential_redeemed_final_amount
+        description: Sum of final customer payment for matching assignment-window orders.
+
+  - name: int_promotion_performance
+    description: >
+      Reusable promotion-level summary at one row per promotion_id. Separately
+      aggregates assignment engagement and promoted order economics before
+      joining them to avoid duplicate financial values.
+    columns:
+      - name: promotion_id
+        description: Unique promotion campaign identifier; the grain of this model.
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('stg_promotions')
+              field: promotion_id
+      - name: promotion_type
+        description: Type of promotion configured for the campaign.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["percentage_discount", "fixed_discount", "free_delivery", "product_discount"]
+      - name: assignment_count
+        description: Number of assignment rows for the promotion.
+        tests:
+          - not_null
+      - name: assigned_customer_count
+        description: Number of distinct assigned customers for the promotion.
+        tests:
+          - not_null
+      - name: redeemed_assignment_count
+        description: Number of assignment rows where was_redeemed is true.
+        tests:
+          - not_null
+      - name: assignment_redemption_rate
+        description: Redeemed assignments divided by total assignments; null when no assignments exist.
+      - name: promoted_order_count
+        description: Number of order headers that used the promotion.
+        tests:
+          - not_null
+      - name: promoted_order_customer_count
+        description: Number of distinct customers with orders that used the promotion.
+        tests:
+          - not_null
+      - name: promoted_order_discount_amount
+        description: Sum of order-level discount amount across promoted orders.
+        tests:
+          - not_null
+      - name: promoted_order_contribution_after_approved_refunds
+        description: Sum of promoted order contribution after approved refunds.
+        tests:
+          - not_null
+      - name: avg_discount_amount_per_promoted_order
+        description: Promoted order discount amount divided by promoted order count; null when no promoted orders exist.
+      - name: avg_contribution_after_approved_refunds_per_promoted_order
+        description: Promoted order contribution after approved refunds divided by promoted order count; null when no promoted orders exist.
+      - name: promotion_name
+        description: Human-readable campaign name.
+      - name: discount_value
+        description: Configured discount value; interpretation depends on promotion_type.
+      - name: promotion_start_date
+        description: Date when the promotion becomes active.
+      - name: promotion_end_date
+        description: Date when the promotion stops being active.
+      - name: promotion_duration_days
+        description: Inclusive number of calendar days from promotion_start_date through promotion_end_date.
+      - name: target_segment
+        description: Intended target segment configured for the promotion.
+      - name: minimum_order_value
+        description: Minimum order subtotal needed to qualify for the promotion.
+      - name: new_customers_only
+        description: Whether the promotion is restricted to new customers.
+      - name: assignment_with_potential_order_count
+        description: Number of assignments with at least one matching customer-promotion order during the assignment window.
+      - name: non_cancelled_promoted_order_count
+        description: Number of promoted orders whose status is not cancelled.
+      - name: promoted_order_with_refund_status_count
+        description: Number of promoted orders whose order status is partially_refunded or fully_refunded.
+      - name: promoted_order_list_revenue
+        description: Sum of product list-price value across promoted orders.
+      - name: promoted_order_product_revenue
+        description: Sum of product selling-price revenue across promoted orders.
+      - name: promoted_order_product_cost
+        description: Sum of product cost across promoted orders.
+      - name: promoted_order_product_discount
+        description: Sum of item-level product discount across promoted orders.
+      - name: promoted_order_gross_profit
+        description: Sum of product revenue less product cost across promoted orders.
+      - name: promoted_order_delivery_fee
+        description: Sum of delivery fees charged across promoted orders.
+      - name: promoted_order_delivery_cost
+        description: Sum of delivery cost incurred across promoted orders.
+      - name: promoted_order_delivery_contribution
+        description: Promoted order delivery fees less promoted order delivery costs.
+      - name: promoted_order_final_amount
+        description: Sum of final customer payment across promoted orders.
+      - name: promoted_order_approved_refund_amount
+        description: Sum of approved refund amount across promoted orders.
+      - name: promoted_order_contribution_before_refunds
+        description: Sum of promoted order contribution before approved refunds.

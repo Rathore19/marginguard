@@ -1,0 +1,211 @@
+{
+  "main": {
+    "id": "30882855bf60c534",
+    "type": "split",
+    "children": [
+      {
+        "id": "4351d49e3ffac83c",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "5361d762a27911fd",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "scrap_docs/mart_metric_proposals/fct_promotion_campaign_metrics.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "fct_promotion_campaign_metrics"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "c836d29c0176fbf5",
+    "type": "split",
+    "children": [
+      {
+        "id": "b5ceb4c33ad31dbb",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "dbf92f9b90fa5178",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "946ef3e2ceef270f",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "b49751f301d7ed8a",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "4b15c7cddb3d48ee",
+    "type": "split",
+    "children": [
+      {
+        "id": "27e293191c6aa704",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "b6a99c66dcf951e0",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "scrap_docs/mart_metric_proposals/fct_promotion_campaign_metrics.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks"
+            }
+          },
+          {
+            "id": "7803dda059bca4b1",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "scrap_docs/mart_metric_proposals/fct_promotion_campaign_metrics.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "1f99ac0a7f6fa7e6",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "a3aaebe8a11227a8",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "3182330911750a96",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "scrap_docs/mart_metric_proposals/fct_promotion_campaign_metrics.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "5361d762a27911fd",
+  "lastOpenFiles": [
+    "scrap_docs/intermediate_model_proposals/README.md",
+    "scrap_docs/README.md",
+    "scrap_docs/mart_metric_proposals/fct_promotion_campaign_metrics.md",
+    "scrap_docs/int_order_financials.md",
+    "scrap_docs/intermediate_model_proposals/int_shared_identifier_clusters.md",
+    "scrap_docs/intermediate_model_proposals/int_promoted_order_item_context.md",
+    "scrap_docs/intermediate_model_proposals/int_customer_promotion_summary.md",
+    "scrap_docs/mart_metric_proposals/README.md",
+    "scrap_docs/mart_metric_proposals",
+    "scrap_docs/intermediate_model_proposals/int_order_item_profitability.md",
+    "scrap_docs/intermediate_model_proposals/int_promotion_performance.md",
+    "scrap_docs/intermediate_model_proposals/int_promotion_assignment_engagement.md",
+    "scrap_docs/intermediate_model_proposals/int_promotion_order_context.md",
+    "scrap_docs/intermediate_model_proposals/int_order_financials.md",
+    "scrap_docs/intermediate_model_proposals",
+    "metric_definitions.md",
+    "scrap_docs/int_promotion_assignment_engagement.md"
+  ]
+}

@@ -1,0 +1,152 @@
+version: 2
+
+models:
+  - name: fct_promotion_campaign_metrics
+    description: >
+      Promotion campaign mart at one row per promotion_id. Exposes campaign
+      metrics that are currently computable from existing intermediate models
+      with high confidence. Metrics that require unapproved definitions or
+      missing source data are intentionally excluded.
+    columns:
+      - name: promotion_id
+        description: Unique promotion campaign identifier; the grain of this model.
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('stg_promotions')
+              field: promotion_id
+      - name: promotion_name
+        description: Human-readable campaign name.
+        tests:
+          - not_null
+      - name: promotion_type
+        description: Type of promotion configured for the campaign.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["percentage_discount", "fixed_discount", "free_delivery", "product_discount"]
+      - name: discount_value
+        description: Configured discount value; interpretation depends on promotion_type.
+        tests:
+          - not_null
+      - name: promotion_start_date
+        description: Date when the promotion becomes active.
+        tests:
+          - not_null
+      - name: promotion_end_date
+        description: Date when the promotion stops being active.
+        tests:
+          - not_null
+      - name: promotion_duration_days
+        description: Inclusive calendar days from promotion_start_date through promotion_end_date.
+        tests:
+          - not_null
+      - name: target_segment
+        description: Intended target segment configured for the promotion.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["new", "regular", "loyal", "high_value", "price_sensitive", "at_risk"]
+      - name: minimum_order_value
+        description: Minimum order subtotal needed to qualify for the promotion.
+        tests:
+          - not_null
+      - name: new_customers_only
+        description: Whether the promotion is restricted to new customers.
+        tests:
+          - not_null
+      - name: assignment_count
+        description: Number of promotion assignment rows for the campaign.
+        tests:
+          - not_null
+      - name: assigned_customer_count
+        description: Number of distinct customers assigned the campaign.
+        tests:
+          - not_null
+      - name: redeemed_assignment_count
+        description: Number of assignments where was_redeemed is true.
+        tests:
+          - not_null
+      - name: coupon_redemption_rate
+        description: Redeemed assignments divided by total assignments; sourced from assignment_redemption_rate.
+      - name: promoted_order_count
+        description: Number of order headers that used the promotion.
+        tests:
+          - not_null
+      - name: promoted_order_customer_count
+        description: Number of distinct customers with orders that used the promotion.
+        tests:
+          - not_null
+      - name: non_cancelled_promoted_order_count
+        description: Number of promoted orders whose status is not cancelled.
+        tests:
+          - not_null
+      - name: promoted_order_with_refund_status_count
+        description: Number of promoted orders whose order status is partially_refunded or fully_refunded.
+        tests:
+          - not_null
+      - name: promotion_revenue
+        description: Product revenue from orders that used the promotion; sourced from promoted_order_product_revenue.
+        tests:
+          - not_null
+      - name: promoted_order_list_revenue
+        description: Sum of product list-price value across promoted orders.
+        tests:
+          - not_null
+      - name: promoted_order_product_revenue
+        description: Sum of product selling-price revenue across promoted orders.
+        tests:
+          - not_null
+      - name: promoted_order_product_cost
+        description: Sum of product cost across promoted orders.
+        tests:
+          - not_null
+      - name: promoted_order_product_discount
+        description: Sum of item-level product discount across promoted orders.
+        tests:
+          - not_null
+      - name: promoted_order_gross_profit
+        description: Sum of product revenue less product cost across promoted orders.
+        tests:
+          - not_null
+      - name: promoted_order_discount_amount
+        description: Sum of order-level discount amount across promoted orders.
+        tests:
+          - not_null
+      - name: promotion_discount_rate
+        description: Promoted order discount amount divided by promoted order list revenue; null when list revenue is zero.
+      - name: average_order_value
+        description: Promoted order final amount divided by promoted order count; null when there are no promoted orders.
+      - name: gross_margin
+        description: Promoted order gross profit divided by promoted order product revenue; null when product revenue is zero.
+      - name: promoted_order_return_status_rate
+        description: Promoted orders with refund status divided by promoted order count; null when there are no promoted orders.
+      - name: promoted_order_delivery_fee
+        description: Sum of delivery fees charged across promoted orders.
+        tests:
+          - not_null
+      - name: promoted_order_delivery_cost
+        description: Sum of delivery cost incurred across promoted orders.
+        tests:
+          - not_null
+      - name: promoted_order_delivery_contribution
+        description: Promoted order delivery fees less promoted order delivery costs.
+        tests:
+          - not_null
+      - name: promoted_order_final_amount
+        description: Sum of final customer payment across promoted orders.
+        tests:
+          - not_null
+      - name: promoted_order_approved_refund_amount
+        description: Sum of approved refund amount across promoted orders.
+        tests:
+          - not_null
+      - name: promoted_order_contribution_before_refunds
+        description: Sum of promoted order contribution before approved refunds.
+        tests:
+          - not_null
+      - name: promoted_order_contribution_after_approved_refunds
+        description: Sum of promoted order contribution after approved refunds.
+        tests:
+          - not_null

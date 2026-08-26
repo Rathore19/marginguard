@@ -12,6 +12,7 @@ dependencies = [
     "duckdb",
     "numpy>=1.26",
     "pandas>=2.2",
+    "PyYAML>=6.0",
 ]
 
 [project.optional-dependencies]
@@ -19,6 +20,13 @@ dev = [
     "dbt-duckdb",
     "pytest>=8.0",
 ]
+sheets = [
+    "google-api-python-client>=2.0",
+    "google-auth>=2.0",
+]
+
+[project.scripts]
+hotspot-analysis = "marginguard.hotspot_analysis:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

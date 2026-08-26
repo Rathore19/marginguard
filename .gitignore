@@ -228,6 +228,10 @@ data/*.duckdb
 *.duckdb
 debug.log
 
+# Generated architecture-analysis artifacts
+artifacts/hotspot_analysis/
+.tmp/
+
 # OS and editor noise
 .DS_Store
 Thumbs.db
